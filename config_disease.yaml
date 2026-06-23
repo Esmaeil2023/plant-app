@@ -1,0 +1,30 @@
+mode: disease
+
+data_dir: data/raw/disease
+classes:
+  - Tomato_healthy
+  - Tomato_Bacterial_spot
+  - Tomato_Early_blight
+  - Tomato_Late_blight
+  - Tomato_Leaf_Mold
+  - Tomato_Septoria_leaf_spot
+  - Tomato_Spider_mites
+  - Tomato_Target_Spot
+  - Tomato_YellowLeaf_Curl_Virus
+  - Tomato_mosaic_virus
+  - Potato_healthy
+  - Potato_Early_blight
+  - Potato_Late_blight
+  - Pepper_healthy
+  - Pepper_Bacterial_spot
+
+image_size: 224
+val_split: 0.2
+
+batch_size: 32
+learning_rate: 0.0001
+num_epochs: 10
+
+model_save_path: models/disease_model.pt
+seed: 42
+num_workers: 2

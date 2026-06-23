@@ -1,0 +1,60 @@
+# CI workflow: runs pytest on every push to main and on every pull request.
+#
+# GitHub Actions reads this file automatically when it's in .github/workflows/.
+# Each .yml file in that directory is one workflow.
+
+name: CI
+
+# "on" defines what events trigger this workflow.
+# push.branches: only trigger when code is pushed to the main branch,
+#   not feature branches — keeps CI focused on the integration point.
+# pull_request: trigger on any PR targeting any branch, so tests run
+#   before a merge, not after.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    # "runs-on" specifies the runner OS. ubuntu-latest is GitHub's default
+    # hosted runner — free for public repos, fast, and ephemeral (clean slate
+    # on every run, so no state leaks between runs).
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: check out the repository code.
+      # Without this, the runner has no code to work with.
+      # uses: references a reusable Action from the GitHub Actions marketplace.
+      # actions/checkout@v4 is the standard action for cloning the repo.
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      # Step 2: set up Python.
+      # actions/setup-python installs the requested Python version and adds
+      # it to PATH so subsequent `python` and `pip` calls use it.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          # cache: pip caches the pip download directory between runs.
+          # If requirements.txt hasn't changed, packages are restored from
+          # cache rather than re-downloaded — typical speedup: 30-60 seconds.
+          cache: "pip"
+
+      # Step 3: install dependencies.
+      # We use the CPU-only PyTorch index to avoid downloading the 2 GB CUDA
+      # build on a CI runner that has no GPU.
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install \
+            --extra-index-url https://download.pytorch.org/whl/cpu \
+            -r requirements.txt
+
+      # Step 4: run tests.
+      # -v: verbose output — each test name printed with PASSED/FAILED.
+      # pytest discovers tests automatically by looking for files named
+      # test_*.py or *_test.py anywhere in the repo.
+      - name: Run tests
+        run: pytest tests/ -v

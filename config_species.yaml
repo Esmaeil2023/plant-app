@@ -1,0 +1,23 @@
+mode: species
+
+data_dir: data/raw/species
+classes:
+  - tomato
+  - potato
+  - bell_pepper
+  - eggplant
+  - zucchini
+  - cucumber
+  - carrot
+  - corn
+
+image_size: 224
+val_split: 0.2
+
+batch_size: 32
+learning_rate: 0.0001
+num_epochs: 10
+
+model_save_path: models/species_model.pt
+seed: 42
+num_workers: 2
